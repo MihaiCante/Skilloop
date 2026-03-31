@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillLoop — Explorează</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+  --bg: #f7f6f2; --bg2: #ffffff; --bg3: #eeede8;
+  --text: #1a1a18; --text2: #6b6b5f; --text3: #9e9e90;
+  --green: #2d6a2d; --green2: #4a9b4a; --green-bg: #e8f5e8; --green-text: #1f4d1f;
+  --border: #e0dfd8; --card: #ffffff;
+  --nav-bg: #ffffff; --tag-bg: #f0ede4;
+  --shadow: 0 2px 16px rgba(0,0,0,0.07);
+  --radius: 14px;
+}
+body.dark {
+  --bg: #131610; --bg2: #1c2018; --bg3: #242820;
+  --text: #eceee6; --text2: #9ba88d; --text3: #5a6450;
+  --green: #6dbb6d; --green2: #4a9b4a; --green-bg: #1a2e1a; --green-text: #a8d8a8;
+  --border: #2e3328; --card: #1c2018;
+  --nav-bg: #161a12; --tag-bg: #1e2318;
+  --shadow: 0 2px 16px rgba(0,0,0,0.35);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg); color: var(--text);
+  transition: background 0.3s, color 0.3s;
+  min-height: 100vh;
+}
+nav {
+  background: var(--nav-bg); border-bottom: 1px solid var(--border);
+  padding: 0 20px; height: 60px;
+  display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 100;
+  transition: background 0.3s, border-color 0.3s;
+}
+.nav-logo-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.nav-logo { font-family: 'Fraunces', serif; font-size: 20px; color: var(--green); }
+.nav-logo-wrap img { height: 34px; width: auto; }
+.hamburger {
+  display: none; background: none; border: none;
+  font-size: 24px; cursor: pointer; color: var(--text);
+}
+.nav-menu {
+  display: flex; gap: 8px; align-items: center;
+}
+.nav-btn {
+  background: var(--bg3); color: var(--text);
+  border: 1px solid var(--border); padding: 7px 14px;
+  border-radius: 8px; cursor: pointer; font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+}
+.nav-btn:hover { background: var(--border); }
+.nav-btn.primary { background: var(--green); color: #fff; border-color: var(--green); }
+.nav-btn.primary:hover { background: var(--green2); }
+
+/* SEARCH HERO */
+.search-hero {
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+  padding: 28px 20px 20px; text-align: center;
+  transition: background 0.3s, border-color 0.3s;
+}
+.search-hero h1 {
+  font-family: 'Fraunces', serif; font-size: clamp(20px,4vw,32px);
+  color: var(--text); margin-bottom: 6px;
+}
+.search-hero p { color: var(--text2); font-size: 14px; margin-bottom: 16px; }
+.search-bar {
+  max-width: 560px; margin: 0 auto;
+  display: flex; gap: 8px; align-items: center;
+}
+.search-input {
+  flex: 1; padding: 11px 16px; border-radius: 10px;
+  border: 1.5px solid var(--border); background: var(--bg);
+  color: var(--text); font-size: 15px;
+  font-family: 'DM Sans', sans-serif; outline: none;
+  transition: border-color 0.2s, background 0.3s, color 0.3s;
+  min-width: 0;
+}
+.search-input:focus { border-color: var(--green); }
+.search-input::placeholder { color: var(--text3); }
+.search-btn {
+  padding: 11px 20px; background: var(--green); color: #fff;
+  border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: background 0.2s; white-space: nowrap; flex-shrink: 0;
+}
+.search-btn:hover { background: var(--green2); }
+
+/* FILTRE */
+.filters {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  padding: 14px 20px; max-width: 1200px; margin: 0 auto;
+  align-items: center;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.filters::-webkit-scrollbar { display: none; }
+.filter-label { font-size: 13px; color: var(--text2); margin-right: 4px; white-space: nowrap; }
+.filter-tag {
+  padding: 6px 14px; border-radius: 20px;
+  border: 1px solid var(--border); background: var(--bg2);
+  color: var(--text2); font-size: 13px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s; white-space: nowrap; flex-shrink: 0;
+}
+.filter-tag:hover, .filter-tag.active {
+  background: var(--green-bg); color: var(--green-text);
+  border-color: var(--green2);
+}
+
+/* MAIN GRID */
+.main { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.grid-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px; gap: 10px;
+}
+.grid-header h2 { font-size: 14px; font-weight: 600; color: var(--text2); }
+.sort-select {
+  padding: 7px 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg2);
+  color: var(--text); font-size: 13px;
+  font-family: 'DM Sans', sans-serif; cursor: pointer; outline: none;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 16px;
+}
+
+/* CARD */
+.user-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.3s, border-color 0.3s;
+  position: relative; overflow: hidden;
+}
+.user-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,0.12); }
+.user-card:active { transform: scale(0.98); }
+.user-card.online::before {
+  content: ''; position: absolute; top: 16px; right: 16px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,0.2);
+}
+.card-top { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.user-avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; flex-shrink: 0;
+  font-family: 'Fraunces', serif;
+}
+.card-info { flex: 1; min-width: 0; }
+.card-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+.card-location { font-size: 12px; color: var(--text3); }
+.card-bio { font-size: 13px; color: var(--text2); line-height: 1.5; margin-bottom: 12px; }
+.card-skills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+.skill-tag {
+  padding: 3px 9px; border-radius: 6px;
+  font-size: 11px; font-weight: 500;
+}
+.skill-offer { background: var(--green-bg); color: var(--green-text); }
+.skill-want { background: #fef3c7; color: #92400e; }
+body.dark .skill-want { background: #2d2010; color: #d4a050; }
+.card-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  border-top: 1px solid var(--border); padding-top: 12px;
+  transition: border-color 0.3s;
+}
+.card-rating { display: flex; align-items: center; gap: 4px; font-size: 13px; }
+.stars { color: #f59e0b; font-size: 11px; }
+.connect-btn {
+  padding: 7px 14px; background: var(--green-bg); color: var(--green-text);
+  border: 1px solid var(--green2); border-radius: 8px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+}
+.connect-btn:hover { background: var(--green); color: #fff; }
+.connect-btn.sent { background: var(--bg3); color: var(--text3); border-color: var(--border); cursor: default; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  display: flex; align-items: flex-end; justify-content: center;
+  z-index: 200; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s; padding: 0;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--card); border-radius: 20px 20px 0 0;
+  border: 1px solid var(--border);
+  width: 100%; max-width: 540px; max-height: 92vh;
+  overflow-y: auto; padding: 24px 24px 36px;
+  transform: translateY(40px); transition: transform 0.3s, background 0.3s;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.2);
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-handle {
+  width: 40px; height: 4px; background: var(--border);
+  border-radius: 2px; margin: 0 auto 20px; 
+}
+.modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.modal-close {
+  background: var(--bg3); border: none; width: 32px; height: 32px;
+  border-radius: 50%; font-size: 16px; cursor: pointer;
+  color: var(--text2); display: flex; align-items: center; justify-content: center;
+}
+.modal-avatar {
+  width: 68px; height: 68px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 700; margin: 0 auto 12px;
+  font-family: 'Fraunces', serif;
+}
+.modal-name { font-family: 'Fraunces', serif; font-size: 22px; margin-bottom: 4px; text-align: center; }
+.modal-sub { font-size: 13px; color: var(--text2); margin-bottom: 16px; text-align: center; line-height: 1.6; }
+.modal-section { margin-bottom: 18px; }
+.modal-section h3 { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+.modal-bio { font-size: 14px; color: var(--text2); line-height: 1.6; }
+.modal-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.modal-btn {
+  flex: 1; padding: 13px; border-radius: 10px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; border: none;
+  transition: all 0.2s;
+}
+.modal-btn.primary { background: var(--green); color: #fff; }
+.modal-btn.primary:hover { background: var(--green2); }
+.modal-btn.secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+.review-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.review-item:last-child { border-bottom: none; }
+.review-author { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.review-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.review-stars { color: #f59e0b; font-size: 11px; margin-bottom: 4px; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--green); color: #fff;
+  padding: 12px 24px; border-radius: 10px;
+  font-size: 14px; font-weight: 500; opacity: 0;
+  pointer-events: none; transition: all 0.3s;
+  white-space: nowrap; z-index: 300;
+  font-family: 'DM Sans', sans-serif;
+  max-width: 90vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.empty-state { text-align: center; padding: 60px 24px; color: var(--text2); }
+.empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state h3 { font-family: 'Fraunces', serif; font-size: 20px; color: var(--text); margin-bottom: 8px; }
+
+/* MOBILE NAV MENU */
+@media (max-width: 640px) {
+  .hamburger { display: block; }
+  .nav-menu {
+    display: none; flex-direction: column;
+    position: absolute; top: 60px; left: 0; right: 0;
+    background: var(--nav-bg); border-bottom: 1px solid var(--border);
+    padding: 16px 20px; gap: 10px; z-index: 99;
+  }
+  .nav-menu.open { display: flex; }
+  .nav-btn { width: 100%; justify-content: center; padding: 11px; font-size: 15px; }
+  .search-bar { flex-direction: column; }
+  .search-btn { width: 100%; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .main { padding: 14px; }
+  .filters { padding: 10px 14px; gap: 6px; }
+  .modal { padding: 20px 18px 32px; max-height: 88vh; }
+  .modal-actions { flex-direction: column; }
+  .modal-btn { width: 100%; }
+}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">SkillLoop</a>
+  <div class="nav-right">
+    <button onclick="toggleDark()" id="darkBtn" class="nav-btn">🌙 Dark</button>
+    <a href="login.html" class="nav-btn primary">Contul meu</a>
+  </div>
+</nav>
+
+<div class="search-hero">
+  <h1>Găsește persoana potrivită</h1>
+  <p>Explorează comunitatea și schimbă skill-uri cu oameni din toată România</p>
+  <div class="search-bar">
+    <input class="search-input" id="searchInput" placeholder="Caută după skill, nume sau oraș..." oninput="filterCards()">
+    <button class="search-btn" onclick="filterCards()">Caută</button>
+  </div>
+</div>
+
+<div class="filters">
+  <span class="filter-label">Filtrează:</span>
+  <button class="filter-tag active" onclick="setFilter('toate', this)">Toate</button>
+  <button class="filter-tag" onclick="setFilter('Programare', this)">Programare</button>
+  <button class="filter-tag" onclick="setFilter('Design', this)">Design</button>
+  <button class="filter-tag" onclick="setFilter('Muzică', this)">Muzică</button>
+  <button class="filter-tag" onclick="setFilter('Limbi', this)">Limbi străine</button>
+  <button class="filter-tag" onclick="setFilter('Sport', this)">Sport</button>
+  <button class="filter-tag" onclick="setFilter('Matematică', this)">Matematică</button>
+  <button class="filter-tag" onclick="setFilter('Gătit', this)">Gătit</button>
+</div>
+
+<div class="main">
+  <div class="grid-header">
+    <h2 id="resultsCount">Se încarcă...</h2>
+    <select class="sort-select" onchange="sortCards(this.value)">
+      <option value="rating">Sortează după rating</option>
+      <option value="ore">Cele mai multe ore</option>
+      <option value="activi">Activi recent</option>
+    </select>
+  </div>
+  <div class="cards-grid" id="cardsGrid"></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="handleModalClick(event)">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const users = [
+  {
+    id:1, name:"Andrei Popescu", initials:"AP", color:"#2d6a2d", colorBg:"#e8f5e8",
+    city:"Cluj-Napoca", online:true,
+    bio:"Dezvoltator web cu 4 ani experiență. Îmi place să predau programare și să învăț lucruri noi în weekend.",
+    offers:["React","Node.js","CSS avanzat"],
+    wants:["Fotografie","Spaniolă"],
+    rating:4.9, reviews:23, hours:12,
+    category:"Programare",
+    reviewsList:[
+      {author:"Maria C.", stars:5, text:"Andrei m-a ajutat să înțeleg React în doar 2 ședințe. Explică fantastic!"},
+      {author:"Radu M.", stars:5, text:"Profesionist și răbdător. Recomand cu toată încrederea."},
+      {author:"Ioana P.", stars:4, text:"Foarte bun, ușor de înțeles. Uneori grăbit dar ok."}
+    ]
+  },
+  {
+    id:2, name:"Maria Constantin", initials:"MC", color:"#7c3aed", colorBg:"#ede9fe",
+    city:"București", online:true,
+    bio:"Designer UX/UI cu pasiune pentru branding. Schimb ore de design cu lecții de yoga sau gătit.",
+    offers:["Figma","Branding","Illustrator"],
+    wants:["Yoga","Gătit asian"],
+    rating:4.8, reviews:17, hours:8,
+    category:"Design",
+    reviewsList:[
+      {author:"Vlad T.", stars:5, text:"Maria a transformat complet identitatea vizuală a proiectului meu. Incredibilă!"},
+      {author:"Ana S.", stars:5, text:"Creativă, punctuală și foarte profesionistă."}
+    ]
+  },
+  {
+    id:3, name:"Radu Munteanu", initials:"RM", color:"#b45309", colorBg:"#fef3c7",
+    city:"Timișoara", online:false,
+    bio:"Chitarist cu 10 ani experiență, predau de la zero până la nivel avansat. Caut cineva să mă învețe Python.",
+    offers:["Chitară","Teorie muzicală","Compoziție"],
+    wants:["Python","Data Science"],
+    rating:4.7, reviews:31, hours:20,
+    category:"Muzică",
+    reviewsList:[
+      {author:"Mihai D.", stars:5, text:"Radu e cel mai bun profesor de chitară pe care l-am avut. Înainte nu știam nimic, acum cânt singur!"},
+      {author:"Cristina B.", stars:4, text:"Pasionat și dedicat. Lecțiile sunt mereu interesante."},
+      {author:"George N.", stars:5, text:"Explică fiecare acord cu răbdare infinită."}
+    ]
+  },
+  {
+    id:4, name:"Ioana Dima", initials:"ID", color:"#0369a1", colorBg:"#e0f2fe",
+    city:"Iași", online:true,
+    bio:"Profesoară de franceză și engleză. Caut pe cineva să mă ajute cu Excel și analize de date.",
+    offers:["Franceză","Engleză B2+","Traduceri"],
+    wants:["Excel","Analiză date"],
+    rating:5.0, reviews:44, hours:35,
+    category:"Limbi",
+    reviewsList:[
+      {author:"Bogdan A.", stars:5, text:"Ioana m-a pregătit pentru interviu în engleză. Am luat jobul!"},
+      {author:"Simona L.", stars:5, text:"Metoda ei de predare e unică. Am progresat enorm."},
+      {author:"Tudor F.", stars:5, text:"Cea mai bună profesoară de franceză. 10 din 10!"}
+    ]
+  },
+  {
+    id:5, name:"Vlad Tănase", initials:"VT", color:"#059669", colorBg:"#d1fae5",
+    city:"Brașov", online:false,
+    bio:"Antrenor personal certificat. Schimb antrenamente de forță sau alergare cu lecții de programare sau design.",
+    offers:["Antrenament forță","Running","Nutriție"],
+    wants:["Programare web","Photoshop"],
+    rating:4.6, reviews:19, hours:15,
+    category:"Sport",
+    reviewsList:[
+      {author:"Alina G.", stars:5, text:"Vlad mi-a schimbat complet stilul de viață. E fantastic ca antrenor!"},
+      {author:"Ionuț C.", stars:4, text:"Planul de nutriție pe care l-a făcut e super. Deja văd rezultate."}
+    ]
+  },
+  {
+    id:6, name:"Elena Stoica", initials:"ES", color:"#dc2626", colorBg:"#fee2e2",
+    city:"Cluj-Napoca", online:true,
+    bio:"Doctorand în matematică. Ofer meditații pentru liceu și facultate. Vreau să învăț să cânt la pian.",
+    offers:["Matematică","Statistică","Algebră liniară"],
+    wants:["Pian","Solfegiu"],
+    rating:4.9, reviews:52, hours:40,
+    category:"Matematică",
+    reviewsList:[
+      {author:"Mara P.", stars:5, text:"Elena m-a salvat la examenul de matematică! Explică totul pas cu pas."},
+      {author:"Cristi V.", stars:5, text:"Am înțeles mai mult în 3 ore cu Elena decât în un semestru la facultate."},
+      {author:"Bianca M.", stars:5, text:"Răbdătoare, clară și foarte bine pregătită."}
+    ]
+  },
+  {
+    id:7, name:"Mihai Dumitrescu", initials:"MD", color:"#7c3aed", colorBg:"#ede9fe",
+    city:"București", online:true,
+    bio:"Chef amator cu rețete din 15 țări. Ofer ateliere de gătit online sau față în față. Caut cineva pentru lecții video editing.",
+    offers:["Gătit italian","Sushi","Patiserie"],
+    wants:["Video editing","DaVinci Resolve"],
+    rating:4.8, reviews:28, hours:18,
+    category:"Gătit",
+    reviewsList:[
+      {author:"Laura T.", stars:5, text:"Mihai ne-a făcut cel mai bun sushi pe care l-am mâncat vreodată. Super atelier!"},
+      {author:"Dan B.", stars:5, text:"Am învățat să fac tiramisu perfect. Mulțumesc Mihai!"}
+    ]
+  },
+  {
+    id:8, name:"Cristina Barbu", initials:"CB", color:"#0369a1", colorBg:"#e0f2fe",
+    city:"Sibiu", online:false,
+    bio:"Frontend developer cu focus pe animații CSS și Three.js. Îmi place să fac schimb cu oricine are ceva interesant de oferit.",
+    offers:["CSS animații","Three.js","WebGL"],
+    wants:["Germană","Aquarele"],
+    rating:4.7, reviews:14, hours:9,
+    category:"Programare",
+    reviewsList:[
+      {author:"Alex R.", stars:5, text:"Cristina face magie cu CSS. Am învățat animații pe care credeam că sunt imposibile."},
+      {author:"Petra O.", stars:4, text:"Foarte tehnică și precisă. Bun schimb!"}
+    ]
+  },
+  {
+    id:9, name:"George Nistor", initials:"GN", color:"#b45309", colorBg:"#fef3c7",
+    city:"Constanța", online:true,
+    bio:"Fotograf de natură și portrete. Ofer cursuri Lightroom și tehnici de compoziție. Caut lecții de surf sau scufundări.",
+    offers:["Fotografie","Lightroom","Compoziție"],
+    wants:["Surf","Scufundări"],
+    rating:4.5, reviews:9, hours:6,
+    category:"Design",
+    reviewsList:[
+      {author:"Nadia F.", stars:5, text:"George mi-a arătat cum să fac poze cu telefonul ca un pro. Tehnicile lui sunt de aur!"},
+      {author:"Sorin M.", stars:4, text:"Lecție practică și concretă. Am ieșit cu fotografii superbe."}
+    ]
+  }
+];
+
+let activeFilter = 'toate';
+let sentRequests = new Set();
+
+function toggleDark() {
+  const dark = document.body.classList.toggle('dark');
+  localStorage.setItem('darkMode', dark ? '1' : '0');
+  document.getElementById('darkBtn').textContent = dark ? '☀️ Light' : '🌙 Dark';
+}
+if (localStorage.getItem('darkMode') === '1') {
+  document.body.classList.add('dark');
+  document.getElementById('darkBtn').textContent = '☀️ Light';
+}
+
+function setFilter(filter, btn) {
+  activeFilter = filter;
+  document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  filterCards();
+}
+
+function filterCards() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = users.filter(u => {
+    const matchFilter = activeFilter === 'toate' || u.category === activeFilter ||
+      u.offers.some(s => s.toLowerCase().includes(activeFilter.toLowerCase()));
+    const matchSearch = !q || u.name.toLowerCase().includes(q) ||
+      u.city.toLowerCase().includes(q) ||
+      u.offers.some(s => s.toLowerCase().includes(q)) ||
+      u.wants.some(s => s.toLowerCase().includes(q)) ||
+      u.bio.toLowerCase().includes(q);
+    return matchFilter && matchSearch;
+  });
+  renderCards(filtered);
+}
+
+function sortCards(by) {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let arr = users.filter(u => {
+    const matchFilter = activeFilter === 'toate' || u.category === activeFilter;
+    const matchSearch = !q || u.name.toLowerCase().includes(q) || u.city.toLowerCase().includes(q) ||
+      u.offers.some(s => s.toLowerCase().includes(q));
+    return matchFilter && matchSearch;
+  });
+  if (by === 'rating') arr.sort((a,b) => b.rating - a.rating);
+  if (by === 'ore') arr.sort((a,b) => b.hours - a.hours);
+  if (by === 'activi') arr.sort((a,b) => b.online - a.online);
+  renderCards(arr);
+}
+
+function renderCards(arr) {
+  const grid = document.getElementById('cardsGrid');
+  const count = document.getElementById('resultsCount');
+  count.textContent = arr.length + ' utilizatori găsiți';
+  if (arr.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="icon">🔍</div>
+      <h3>Niciun rezultat</h3>
+      <p>Încearcă un alt termen de căutare sau șterge filtrele.</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = arr.map(u => `
+    <div class="user-card ${u.online ? 'online' : ''}" onclick="openProfile(${u.id})">
+      <div class="card-top">
+        <div class="user-avatar" style="background:${u.colorBg};color:${u.color}">${u.initials}</div>
+        <div class="card-info">
+          <p class="card-name">${u.name}</p>
+          <p class="card-location">📍 ${u.city} ${u.online ? '· <span style="color:#22c55e;font-size:11px">Online acum</span>' : ''}</p>
+        </div>
+      </div>
+      <p class="card-bio">${u.bio.substring(0,90)}...</p>
+      <div class="card-skills">
+        ${u.offers.slice(0,2).map(s => `<span class="skill-tag skill-offer">✓ ${s}</span>`).join('')}
+        ${u.wants.slice(0,1).map(s => `<span class="skill-tag skill-want">← ${s}</span>`).join('')}
+      </div>
+      <div class="card-footer">
+        <div class="card-rating">
+          <span class="stars">${'★'.repeat(Math.round(u.rating))}</span>
+          <span>${u.rating} (${u.reviews})</span>
+        </div>
+        <button class="connect-btn ${sentRequests.has(u.id) ? 'sent' : ''}"
+          onclick="event.stopPropagation(); sendRequest(${u.id}, this)">
+          ${sentRequests.has(u.id) ? 'Trimis ✓' : 'Conectează'}
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openProfile(id) {
+  const u = users.find(x => x.id === id);
+  if (!u) return;
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-header">
+      <div></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div class="modal-avatar" style="background:${u.colorBg};color:${u.color};margin:0 auto 14px;">${u.initials}</div>
+      <h2 class="modal-name">${u.name}</h2>
+      <p class="modal-sub">📍 ${u.city} · ${u.online ? '<span style="color:#22c55e">● Online acum</span>' : 'Offline'} · ⭐ ${u.rating} (${u.reviews} recenzii) · ${u.hours}h disponibile</p>
+    </div>
+    <div class="modal-section">
+      <h3>Despre</h3>
+      <p class="modal-bio">${u.bio}</p>
+    </div>
+    <div class="modal-section">
+      <h3>Oferă</h3>
+      <div class="modal-tags">${u.offers.map(s => `<span class="skill-tag skill-offer">✓ ${s}</span>`).join('')}</div>
+    </div>
+    <div class="modal-section">
+      <h3>Caută în schimb</h3>
+      <div class="modal-tags">${u.wants.map(s => `<span class="skill-tag skill-want">← ${s}</span>`).join('')}</div>
+    </div>
+    <div class="modal-section">
+      <h3>Recenzii recente</h3>
+      ${u.reviewsList.map(r => `
+        <div class="review-item">
+          <div class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div>
+          <p class="review-author">${r.author}</p>
+          <p class="review-text">${r.text}</p>
+        </div>
+      `).join('')}
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" onclick="closeModal()">Închide</button>
+      <button class="modal-btn primary" onclick="sendRequest(${u.id}, null, true)">${sentRequests.has(u.id) ? '✓ Cerere trimisă' : 'Trimite cerere de schimb'}</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function handleModalClick(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function sendRequest(id, btn, fromModal) {
+  if (sentRequests.has(id)) return;
+  sentRequests.add(id);
+  const u = users.find(x => x.id === id);
+  showToast('Cerere trimisă către ' + u.name + '! 🎉');
+  if (fromModal) {
+    closeModal();
+  }
+  filterCards();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+renderCards(users);
+function toggleMenu() {
+  document.getElementById('navMenu').classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  const menu = document.getElementById('navMenu');
+  const btn = document.getElementById('hamburger');
+  if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+    menu.classList.remove('open');
+  }
+});
+</script>
+</body>
+</html>

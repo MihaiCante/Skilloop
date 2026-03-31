@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillLoop — Login</title>
+  <style>
+    :root {
+      --bg: #f9fafb; --bg2: #ffffff; --bg3: #f3f4f6;
+      --text: #111827; --text2: #6b7280;
+      --green: #16a34a; --green-dark: #15803d;
+      --border: #e5e7eb; --card: #ffffff;
+      --stat-bg: #f3f4f6; --nav-bg: #ffffff;
+      --input-bg: #f9fafb;
+    }
+    body.dark {
+      --bg: #0f172a; --bg2: #1e293b; --bg3: #1e293b;
+      --text: #f1f5f9; --text2: #94a3b8;
+      --green: #4ade80; --green-dark: #22c55e;
+      --border: #334155; --card: #1e293b;
+      --stat-bg: #0f172a; --nav-bg: #1e293b;
+      --input-bg: #1e293b;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg); color: var(--text);
+      transition: background 0.3s, color 0.3s;
+    }
+    nav {
+      background: var(--nav-bg); border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex;
+      justify-content: space-between; align-items: center;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    nav a { text-decoration: none; }
+    nav h1 { font-size: 20px; font-weight: 700; color: var(--green); }
+    #darkBtn {
+      background: var(--bg3); color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 8px;
+      cursor: pointer; font-size: 13px;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .login-page {
+      min-height: calc(100vh - 57px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px; background: var(--bg);
+      transition: background 0.3s;
+    }
+    .login-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 36px 32px;
+      width: 100%; max-width: 400px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .form-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; color: var(--text); }
+    .tabs {
+      display: flex; gap: 4px; margin-bottom: 24px;
+      background: var(--stat-bg); padding: 4px; border-radius: 10px;
+      transition: background 0.3s;
+    }
+    .tab {
+      flex: 1; padding: 9px; border-radius: 8px;
+      border: none; background: transparent;
+      cursor: pointer; font-size: 14px; font-weight: 500;
+      color: var(--text2); transition: all 0.2s;
+    }
+    .tab.active { background: var(--green); color: #fff; }
+    .sl-input {
+      width: 100%; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px;
+      font-size: 15px; margin-bottom: 12px;
+      background: var(--input-bg); color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.3s, color 0.3s;
+    }
+    .sl-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(22,163,74,0.15); }
+    .sl-input::placeholder { color: var(--text2); }
+    .sl-btn {
+      width: 100%; padding: 13px;
+      background: var(--green); color: #fff;
+      border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 700;
+      cursor: pointer; margin-top: 4px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .sl-btn:hover { background: var(--green-dark); transform: scale(1.01); }
+    .err { display: none; color: #dc2626; font-size: 12px; margin: -6px 0 10px; }
+    body.dark .err { color: #f87171; }
+    .err.show { display: block; }
+    .switch-text { text-align: center; font-size: 13px; color: var(--text2); margin-top: 16px; }
+    .switch-text a { color: var(--green); cursor: pointer; font-weight: 600; text-decoration: none; }
+    .switch-text a:hover { text-decoration: underline; }
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #15803d; color: #fff;
+      padding: 12px 28px; border-radius: 10px;
+      font-size: 14px; font-weight: 500;
+      opacity: 0; pointer-events: none;
+      transition: all 0.3s ease; white-space: nowrap; z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 480px) {
+      .login-card { padding: 28px 20px; }
+      nav { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html"><h1>SkillLoop</h1></a>
+  <button id="darkBtn" onclick="toggleDark()">🌙 Dark</button>
+</nav>
+
+<div class="login-page">
+  <div class="login-card">
+    <div class="tabs">
+      <button id="tabLogin" class="tab active" onclick="switchTab('login')">Login</button>
+      <button id="tabRegister" class="tab" onclick="switchTab('register')">Înregistrare</button>
+    </div>
+
+    <div id="loginForm">
+      <h2 class="form-title">Bine ai revenit</h2>
+      <input id="loginEmail" class="sl-input" type="email" placeholder="Email">
+      <input id="loginPass" class="sl-input" type="password" placeholder="Parolă">
+      <p id="loginErr" class="err">Te rugăm completează ambele câmpuri.</p>
+      <button class="sl-btn" onclick="submitLogin()">Intră în cont</button>
+      <p class="switch-text">Nu ai cont? <a onclick="switchTab('register')">Înregistrează-te</a></p>
+    </div>
+
+    <div id="registerForm" style="display:none;">
+      <h2 class="form-title">Creează cont</h2>
+      <input id="regName" class="sl-input" type="text" placeholder="Nume complet">
+      <input id="regEmail" class="sl-input" type="email" placeholder="Email">
+      <input id="regPass" class="sl-input" type="password" placeholder="Parolă (min. 6 caractere)">
+      <p id="regErr" class="err">Te rugăm completează toate câmpurile corect.</p>
+      <button class="sl-btn" onclick="submitRegister()">Creează cont</button>
+      <p class="switch-text">Ai deja cont? <a onclick="switchTab('login')">Loghează-te</a></p>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  function toggleDark() {
+    const dark = document.body.classList.toggle('dark');
+    localStorage.setItem('darkMode', dark ? '1' : '0');
+    document.getElementById('darkBtn').textContent = dark ? '☀️ Light' : '🌙 Dark';
+  }
+  if (localStorage.getItem('darkMode') === '1') {
+    document.body.classList.add('dark');
+    document.getElementById('darkBtn').textContent = '☀️ Light';
+  }
+  function switchTab(tab) {
+    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+    document.getElementById('tabLogin').className = 'tab' + (tab === 'login' ? ' active' : '');
+    document.getElementById('tabRegister').className = 'tab' + (tab === 'register' ? ' active' : '');
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+  function submitLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const err = document.getElementById('loginErr');
+    if (!email || !pass) { err.classList.add('show'); return; }
+    err.classList.remove('show');
+    showToast('Bine ai venit înapoi!');
+    setTimeout(() => window.location.href = 'index.html', 1500);
+  }
+  function submitRegister() {
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pass = document.getElementById('regPass').value;
+    const err = document.getElementById('regErr');
+    if (!name || !email || pass.length < 6) { err.classList.add('show'); return; }
+    err.classList.remove('show');
+    showToast('Cont creat! Bine ai venit, ' + name + '!');
+    setTimeout(() => window.location.href = 'index.html', 1500);
+  }
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('tab') === 'register') switchTab('register');
+</script>
+</body>
+</html>
