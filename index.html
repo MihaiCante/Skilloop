@@ -202,7 +202,7 @@
     <a href="index.html" class="nav-link active">Acasă</a>
     <a href="explorare.html" class="nav-link">Explorează</a>
     <button id="darkBtn" onclick="toggleDark()">🌙 Dark</button>
-    <a href="login.html" class="btn-login">Login</a>
+    <a href="login.html" class="btn-login" id="authBtn">Login</a>
   </div>
 </nav>
 
@@ -292,6 +292,75 @@ document.addEventListener('click', function(e) {
     menu.classList.remove('open');
   }
 });
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDJ92bY955dP0Iizrmydww7-0PfxhifMRY",
+    authDomain: "skilloop-ebd98.firebaseapp.com",
+    projectId: "skilloop-ebd98",
+    storageBucket: "skilloop-ebd98.firebasestorage.app",
+    messagingSenderId: "487649157557",
+    appId: "1:487649157557:web:e9018e5c091a96845a79fc",
+    measurementId: "G-JK6ZQ2Y8E2"
+  };
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+
+  onAuthStateChanged(auth, async (user) => {
+    const loginBtn = document.getElementById('authBtn');
+    if (!loginBtn) return; 
+    
+    if (user) {
+      // 1. PRIMA DATĂ afișăm profilul de bază și butonul de DELOGARE (să fim siguri că nu rămâi blocat)
+      loginBtn.textContent = '👤 Contul meu';
+      loginBtn.href = '#';
+
+      if (!document.getElementById('logoutBtn')) {
+        const logoutBtn = document.createElement('a');
+        logoutBtn.id = 'logoutBtn';
+        logoutBtn.textContent = 'Delogare';
+        logoutBtn.className = 'btn-login';
+        logoutBtn.style.background = '#dc2626';
+        logoutBtn.style.marginLeft = '8px';
+        logoutBtn.href = '#';
+        logoutBtn.onclick = (e) => {
+          e.preventDefault();
+          signOut(auth).then(() => location.reload());
+        };
+        loginBtn.parentNode.appendChild(logoutBtn);
+      }
+
+      // 2. ABIA ACUM încercăm să tragem numele real din baza de date
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        
+        if (snap.exists() && snap.data().name) {
+          loginBtn.textContent = '👤 ' + snap.data().name.split(' ')[0]; 
+        }
+
+        const usernameEl = document.querySelector('.username');
+        if (usernameEl) {
+          usernameEl.textContent = snap.exists() ? snap.data().name : user.email;
+        }
+      } catch (error) {
+        console.warn("Eroare la citirea numelui din Firestore (probabil permisiuni lipsă), dar funcționalitatea principală continuă:", error);
+      }
+      
+    } else {
+      // Dacă ești delogat
+      loginBtn.textContent = 'Login';
+      loginBtn.href = 'login.html';
+      
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) logoutBtn.remove();
+    }
+  });
 </script>
 </body>
 </html>

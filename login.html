@@ -34,6 +34,8 @@
       transition: background 0.3s, border-color 0.3s;
     }
     nav a { text-decoration: none; }
+    .nav-logo { display:flex; align-items:center; gap:10px; }
+    .nav-logo img { height:34px; width:auto; }
     nav h1 { font-size: 20px; font-weight: 700; color: var(--green); }
     #darkBtn {
       background: var(--bg3); color: var(--text);
@@ -45,8 +47,7 @@
     .login-page {
       min-height: calc(100vh - 57px);
       display: flex; align-items: center; justify-content: center;
-      padding: 24px 16px; background: var(--bg);
-      transition: background 0.3s;
+      padding: 24px 16px;
     }
     .login-card {
       background: var(--card); border: 1px solid var(--border);
@@ -55,11 +56,10 @@
       box-shadow: 0 4px 24px rgba(0,0,0,0.08);
       transition: background 0.3s, border-color 0.3s;
     }
-    .form-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; color: var(--text); }
+    .form-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; }
     .tabs {
       display: flex; gap: 4px; margin-bottom: 24px;
       background: var(--stat-bg); padding: 4px; border-radius: 10px;
-      transition: background 0.3s;
     }
     .tab {
       flex: 1; padding: 9px; border-radius: 8px;
@@ -84,15 +84,16 @@
       border: none; border-radius: 10px;
       font-size: 15px; font-weight: 700;
       cursor: pointer; margin-top: 4px;
-      transition: background 0.2s, transform 0.15s;
+      transition: background 0.2s;
+      position: relative;
     }
-    .sl-btn:hover { background: var(--green-dark); transform: scale(1.01); }
-    .err { display: none; color: #dc2626; font-size: 12px; margin: -6px 0 10px; }
-    body.dark .err { color: #f87171; }
+    .sl-btn:hover { background: var(--green-dark); }
+    .sl-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+    .err { display: none; color: #dc2626; font-size: 13px; margin: -6px 0 10px; padding: 8px 12px; background: #fee2e2; border-radius: 8px; }
+    body.dark .err { background: #450a0a; color: #fca5a5; }
     .err.show { display: block; }
     .switch-text { text-align: center; font-size: 13px; color: var(--text2); margin-top: 16px; }
     .switch-text a { color: var(--green); cursor: pointer; font-weight: 600; text-decoration: none; }
-    .switch-text a:hover { text-decoration: underline; }
     .toast {
       position: fixed; bottom: 2rem; left: 50%;
       transform: translateX(-50%) translateY(16px);
@@ -103,6 +104,14 @@
       transition: all 0.3s ease; white-space: nowrap; z-index: 200;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle; margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
     @media (max-width: 480px) {
       .login-card { padding: 28px 20px; }
       nav { padding: 12px 16px; }
@@ -112,7 +121,10 @@
 <body>
 
 <nav>
-  <a href="index.html"><h1>SkillLoop</h1></a>
+  <a href="index.html" class="nav-logo">
+    <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+    <h1>SkillLoop</h1>
+  </a>
   <button id="darkBtn" onclick="toggleDark()">🌙 Dark</button>
 </nav>
 
@@ -123,28 +135,164 @@
       <button id="tabRegister" class="tab" onclick="switchTab('register')">Înregistrare</button>
     </div>
 
+    <!-- LOGIN -->
     <div id="loginForm">
       <h2 class="form-title">Bine ai revenit</h2>
       <input id="loginEmail" class="sl-input" type="email" placeholder="Email">
       <input id="loginPass" class="sl-input" type="password" placeholder="Parolă">
-      <p id="loginErr" class="err">Te rugăm completează ambele câmpuri.</p>
-      <button class="sl-btn" onclick="submitLogin()">Intră în cont</button>
+      <p id="loginErr" class="err"></p>
+      <button class="sl-btn" id="loginBtn" onclick="submitLogin()">Intră în cont</button>
       <p class="switch-text">Nu ai cont? <a onclick="switchTab('register')">Înregistrează-te</a></p>
     </div>
 
+    <!-- REGISTER -->
     <div id="registerForm" style="display:none;">
       <h2 class="form-title">Creează cont</h2>
       <input id="regName" class="sl-input" type="text" placeholder="Nume complet">
       <input id="regEmail" class="sl-input" type="email" placeholder="Email">
       <input id="regPass" class="sl-input" type="password" placeholder="Parolă (min. 6 caractere)">
-      <p id="regErr" class="err">Te rugăm completează toate câmpurile corect.</p>
-      <button class="sl-btn" onclick="submitRegister()">Creează cont</button>
+      <p id="regErr" class="err"></p>
+      <button class="sl-btn" id="registerBtn" onclick="submitRegister()">Creează cont</button>
       <p class="switch-text">Ai deja cont? <a onclick="switchTab('login')">Loghează-te</a></p>
     </div>
   </div>
 </div>
 
 <div id="toast" class="toast"></div>
+
+<script type="module">
+  // 1. Importăm Firebase App
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+  
+  // 2. Importăm funcțiile necesare pentru Autentificare
+  import { 
+    getAuth, 
+    onAuthStateChanged, 
+    signInWithEmailAndPassword, 
+    createUserWithEmailAndPassword 
+  } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+  
+  // 3. Importăm funcțiile necesare pentru Baza de date (Firestore)
+  import { 
+    getFirestore, 
+    doc, 
+    setDoc 
+  } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDJ92bY955dP0Iizrmydww7-0PfxhifMRY",
+    authDomain: "skilloop-ebd98.firebaseapp.com",
+    projectId: "skilloop-ebd98",
+    storageBucket: "skilloop-ebd98.firebasestorage.app",
+    messagingSenderId: "487649157557",
+    appId: "1:487649157557:web:e9018e5c091a96845a79fc",
+    measurementId: "G-JK6ZQ2Y8E2"
+  };
+
+  // Inițializăm aplicația Firebase
+  const app = initializeApp(firebaseConfig);
+  
+  // 4. Inițializăm Auth și Baza de date (Aceste variabile lipseau)
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Dacă e deja logat, trimite înapoi la index
+  onAuthStateChanged(auth, (user) => {
+    if (user) window.location.href = 'index.html';
+  });
+
+  // Mesaje de eroare în română
+  function tradErr(code) {
+    const mesaje = {
+      'auth/email-already-in-use': 'Acest email este deja înregistrat.',
+      'auth/invalid-email':        'Adresa de email nu este validă.',
+      'auth/wrong-password':       'Parolă incorectă. Încearcă din nou.',
+      'auth/user-not-found':       'Nu există cont cu acest email.',
+      'auth/weak-password':        'Parola e prea slabă. Minim 6 caractere.',
+      'auth/too-many-requests':    'Prea multe încercări. Încearcă mai târziu.',
+      'auth/network-request-failed': 'Eroare de rețea. Verifică conexiunea.',
+    };
+    return mesaje[code] || 'A apărut o eroare. Încearcă din nou.';
+  }
+
+  function setLoading(btnId, loading) {
+    const btn = document.getElementById(btnId);
+    btn.disabled = loading;
+    btn.innerHTML = loading
+      ? '<span class="spinner"></span> Se procesează...'
+      : btnId === 'loginBtn' ? 'Intră în cont' : 'Creează cont';
+  }
+
+  function showErr(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+
+  function hideErr(id) {
+    document.getElementById(id).classList.remove('show');
+  }
+
+  // LOGIN
+  window.submitLogin = async function() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass  = document.getElementById('loginPass').value;
+    hideErr('loginErr');
+
+    if (!email || !pass) {
+      showErr('loginErr', 'Te rugăm completează email și parola.'); return;
+    }
+
+    setLoading('loginBtn', true);
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      showToast('Bine ai venit înapoi! 👋');
+      setTimeout(() => window.location.href = 'index.html', 1200);
+    } catch (e) {
+      showErr('loginErr', tradErr(e.code));
+      setLoading('loginBtn', false);
+    }
+  };
+
+  // ÎNREGISTRARE
+  window.submitRegister = async function() {
+    const name  = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pass  = document.getElementById('regPass').value;
+    hideErr('regErr');
+
+    if (!name) { showErr('regErr', 'Introdu numele tău complet.'); return; }
+    if (!email) { showErr('regErr', 'Introdu adresa de email.'); return; }
+    if (pass.length < 6) { showErr('regErr', 'Parola trebuie să aibă minim 6 caractere.'); return; }
+
+    setLoading('registerBtn', true);
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+
+      // Salvează profilul în Firestore folosind "db" inițializat mai sus
+      await setDoc(doc(db, "users", cred.user.uid), {
+        name:      name,
+        email:     email,
+        createdAt: new Date().toISOString(),
+        hours:     0,
+        skills:    [],
+        wants:     [],
+        rating:    0,
+        city:      ''
+      });
+
+      showToast('Cont creat cu succes! Bine ai venit, ' + name + '! 🎉');
+      setTimeout(() => window.location.href = 'index.html', 1500);
+    } catch (e) {
+      showErr('regErr', tradErr(e.code));
+      setLoading('registerBtn', false);
+    }
+  };
+
+  // Deschide tab-ul corect dacă vine cu ?tab=register
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('tab') === 'register') window.switchTab('register');
+</script>
 
 <script>
   function toggleDark() {
@@ -157,9 +305,9 @@
     document.getElementById('darkBtn').textContent = '☀️ Light';
   }
   function switchTab(tab) {
-    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('loginForm').style.display    = tab === 'login'    ? 'block' : 'none';
     document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
-    document.getElementById('tabLogin').className = 'tab' + (tab === 'login' ? ' active' : '');
+    document.getElementById('tabLogin').className    = 'tab' + (tab === 'login'    ? ' active' : '');
     document.getElementById('tabRegister').className = 'tab' + (tab === 'register' ? ' active' : '');
   }
   function showToast(msg) {
@@ -167,27 +315,7 @@
     t.textContent = msg; t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 3000);
   }
-  function submitLogin() {
-    const email = document.getElementById('loginEmail').value.trim();
-    const pass = document.getElementById('loginPass').value;
-    const err = document.getElementById('loginErr');
-    if (!email || !pass) { err.classList.add('show'); return; }
-    err.classList.remove('show');
-    showToast('Bine ai venit înapoi!');
-    setTimeout(() => window.location.href = 'index.html', 1500);
-  }
-  function submitRegister() {
-    const name = document.getElementById('regName').value.trim();
-    const email = document.getElementById('regEmail').value.trim();
-    const pass = document.getElementById('regPass').value;
-    const err = document.getElementById('regErr');
-    if (!name || !email || pass.length < 6) { err.classList.add('show'); return; }
-    err.classList.remove('show');
-    showToast('Cont creat! Bine ai venit, ' + name + '!');
-    setTimeout(() => window.location.href = 'index.html', 1500);
-  }
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('tab') === 'register') switchTab('register');
+  window.switchTab = switchTab;
 </script>
 </body>
 </html>
